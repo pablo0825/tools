@@ -46,7 +46,8 @@ public sealed class MainViewModel : ObservableObject
     public bool IsNpcapNeeded { get => _isNpcapNeeded; private set => SetProperty(ref _isNpcapNeeded, value); }
     public bool IsIdle => _activity == Activity.Idle;
     public bool IsWorking => _activity == Activity.Installing;
-    public bool HasStatusText => _statusText.Length > 0;
+    /// <summary>True when the panel shows the gray 「尚未開始安裝」 line.</summary>
+    public bool IsStatusPlaceholder => _statusText.Length == 0;
     public string ElapsedText { get => _elapsedText; private set => SetProperty(ref _elapsedText, value); }
 
     public bool AreVersionsChecked => _versionsCheckedAt != null && _activity != Activity.CheckingVersions;
@@ -54,11 +55,11 @@ public sealed class MainViewModel : ObservableObject
         : _versionsCheckedAt is { } at ? Strings.VersionsChecked(at) : Strings.VersionsUnavailable;
     public string? VersionStatusTip => AreVersionsChecked ? Strings.VersionsCheckedTip(_versionsCheckedAt!.Value) : null;
 
-    /// <summary>Progress while working, otherwise the last result or problem.</summary>
+    /// <summary>Progress while working, otherwise the last result or problem, or 「尚未開始安裝」.</summary>
     public string StatusText
     {
-        get => _statusText;
-        private set { if (SetProperty(ref _statusText, value)) OnPropertyChanged(nameof(HasStatusText)); }
+        get => IsStatusPlaceholder ? Strings.NotStarted : _statusText;
+        private set { if (SetProperty(ref _statusText, value)) OnPropertyChanged(nameof(IsStatusPlaceholder)); }
     }
 
     /// <summary>Header checkbox: checks or clears every row that is not installed.</summary>

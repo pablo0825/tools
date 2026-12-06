@@ -67,6 +67,8 @@ Detection = uninstall registry keys (HKLM, HKLM WOW6432Node, HKCU) + known exe p
   操作 (icon-only: download = install, trash = uninstall, with tooltips).
 - Buttons: 一鍵安裝 (primary, installs everything not yet installed), 安裝勾選項目 (white with blue download icon), 補裝 Npcap.
 - Progress text e.g. 「正在安裝 AnyDesk（1/1）」. No 「請稍候」 text.
+- The bottom panel is always shown, so the window never changes height: idle with no message it shows
+  one gray line 「尚未開始安裝」; progress bar and elapsed time are visible only while working (space kept).
 - Closing during install is blocked with a message; closing during version check cancels the check.
 - Icons: copy the SVG `path` data from the design file into WPF `Geometry` resources.
 

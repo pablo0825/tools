@@ -73,7 +73,8 @@ public sealed class MainViewModelTests
         Assert.AreEqual("9.8.5", vm.Rows.Single(r => r.Name == "AnyDesk").VersionText);
         Assert.IsTrue(vm.AreVersionsChecked);
         StringAssert.StartsWith(vm.VersionStatusText, "最新版本已查詢 ");
-        Assert.IsFalse(vm.HasStatusText);
+        Assert.IsTrue(vm.IsStatusPlaceholder);
+        Assert.AreEqual(Strings.NotStarted, vm.StatusText);
     }
 
     [TestMethod]
@@ -160,6 +161,18 @@ public sealed class MainViewModelTests
         _winget.Gate.SetResult();
         await install;
         Assert.IsTrue(vm.TryClose());
+    }
+
+    [TestMethod]
+    public async Task Progress_IsNotPlaceholder_AndResultStays()
+    {
+        InstallAllExcept("AnyDesk.AnyDesk");
+        _winget.OnRun = args => _detection.SetInstalled(args[2]);
+        var vm = await ReadyViewModel();
+        Assert.IsTrue(vm.IsStatusPlaceholder);
+        await vm.InstallAllCommand.ExecuteAsync();
+        Assert.IsFalse(vm.IsStatusPlaceholder);
+        Assert.IsFalse(vm.IsWorking);
     }
 
     [TestMethod]

@@ -32,6 +32,7 @@ public static class Strings
     public const string WingetMissing = "未找到 WinGet。請從 Microsoft Store 安裝或更新「應用程式安裝程式」。";
     public const string Offline = "目前沒有網路連線（連不到 winget 套件來源）。連上網路後請按「重新檢查」。";
 
+    public const string NotStarted = "尚未開始安裝";
     public const string NothingToInstall = "沒有待安裝項目";
     public const string AlreadyInstalledSkipped = "已安裝，略過";
     public const string InvalidVersion = "尚未取得確切安裝版本，請重新檢查。";

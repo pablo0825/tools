@@ -7,6 +7,15 @@
              Foreground="{StaticResource TextBrush}" Background="{StaticResource PageBrush}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
+        <!-- Hidden (not Collapsed) when idle, so the bottom panel keeps the same height in every state. -->
+        <Style x:Key="WorkingOnly" TargetType="FrameworkElement">
+            <Setter Property="Visibility" Value="Hidden" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <StackPanel Margin="28,20">
@@ -144,16 +153,28 @@
             </Button>
         </StackPanel>
 
-        <!-- Progress / result -->
-        <Border Style="{StaticResource Card}" Padding="18,12" Visibility="{Binding HasStatusText, Converter={StaticResource Visible}}">
+        <!-- Progress / result: always shown, same height whether idle or working -->
+        <Border Style="{StaticResource Card}" Padding="18,12">
             <StackPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding ElapsedText}" Foreground="{StaticResource MutedBrush}" Margin="12,0,0,0"
-                               Visibility="{Binding IsWorking, Converter={StaticResource Visible}}" />
-                    <TextBlock Text="{Binding StatusText}" FontWeight="Bold" TextWrapping="Wrap" />
+                               Style="{StaticResource WorkingOnly}" />
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsStatusPlaceholder}" Value="True">
+                                        <Setter Property="FontWeight" Value="Normal" />
+                                        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </DockPanel>
                 <Border Height="6" Margin="0,8,0,0" CornerRadius="3" Background="{StaticResource TrackBrush}" ClipToBounds="True"
-                        Visibility="{Binding IsWorking, Converter={StaticResource Visible}}">
+                        Style="{StaticResource WorkingOnly}">
                     <Border Width="240" CornerRadius="3" Background="{StaticResource AccentBrush}" HorizontalAlignment="Left">
                         <Border.RenderTransform>
                             <TranslateTransform />
