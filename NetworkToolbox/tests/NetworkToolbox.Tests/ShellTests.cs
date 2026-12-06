@@ -32,6 +32,18 @@ public sealed class ShellTests
     }
 
     [TestMethod]
+    public void OutputFolder_FooterShowsPlaceholderUntilChosen()
+    {
+        var folder = new OutputFolderViewModel(new FakeDialogs { FolderToPick = "/data/site" });
+        Assert.AreEqual((false, Strings.NoFolderChosen, Strings.NoFolderTip), (folder.HasPath, folder.DisplayText, folder.ToolTip));
+        var changed = new List<string?>();
+        folder.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        folder.BrowseCommand.Execute(null);
+        Assert.AreEqual((true, "/data/site", Strings.OutputFolder), (folder.HasPath, folder.DisplayText, folder.ToolTip));
+        CollectionAssert.IsSubsetOf(new[] { "HasPath", "DisplayText", "ToolTip" }, changed);
+    }
+
+    [TestMethod]
     public void OutputFolder_EnsureCategory_PicksOnceThenCreatesSubfolder()
     {
         using var temp = new TempFolder();

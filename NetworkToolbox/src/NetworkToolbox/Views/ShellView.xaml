@@ -24,8 +24,19 @@
             </StackPanel>
             <Border DockPanel.Dock="Bottom" BorderBrush="#2B3645" BorderThickness="0,1,0,0" Margin="10,0,10,18" Padding="10,12,10,0">
                 <StackPanel>
-                    <TextBlock Text="{Binding Folder.Path}" ToolTip="{x:Static core:Strings.OutputFolder}" Foreground="#E5E9EF"
-                               FontSize="12" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding Folder.DisplayText}" ToolTip="{Binding Folder.ToolTip}"
+                               FontSize="12" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#8A94A3" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Folder.HasPath}" Value="True">
+                                        <Setter Property="Foreground" Value="#E5E9EF" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource SidebarButton}" Width="36" Margin="6,0,0,0"
                                 Command="{Binding Folder.OpenCommand}" ToolTip="{x:Static core:Strings.OpenOutputFolder}"

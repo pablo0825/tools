@@ -14,7 +14,22 @@ public sealed class OutputFolderViewModel : ObservableObject
         OpenCommand = new RelayCommand(Open);
     }
 
-    public string Path { get; set => Set(ref field, value); } = "";
+    public string Path
+    {
+        get;
+        set
+        {
+            if (!Set(ref field, value)) return;
+            OnPropertyChanged(nameof(HasPath));
+            OnPropertyChanged(nameof(DisplayText));
+            OnPropertyChanged(nameof(ToolTip));
+        }
+    } = "";
+
+    /// <summary>Footer line: the folder, or a gray placeholder until one is chosen.</summary>
+    public bool HasPath => Path.Length > 0;
+    public string DisplayText => HasPath ? Path : Strings.NoFolderChosen;
+    public string ToolTip => HasPath ? Strings.OutputFolder : Strings.NoFolderTip;
     public RelayCommand BrowseCommand { get; }
     public RelayCommand OpenCommand { get; }
 
