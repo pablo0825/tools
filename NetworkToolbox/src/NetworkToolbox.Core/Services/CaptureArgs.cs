@@ -24,9 +24,12 @@ public static partial class CaptureArgs
         "-e", "ip.dst", "-e", "ipv6.dst", "-e", "arp.dst.proto_ipv4", "-e", "_ws.col.protocol", "-e", "frame.len",
     ];
 
-    /// <summary>"Packets captured: N" (or "Packets: N") from dumpcap stderr; null when absent.</summary>
+    /// <summary>
+    /// Packet count from dumpcap stderr; null when absent. dumpcap prints running "Packets: N" updates
+    /// before the final "Packets captured: N", so the last match wins.
+    /// </summary>
     public static long? PacketCount(string dumpcapStderr) =>
-        PacketsLine().Match(dumpcapStderr) is { Success: true } m ? long.Parse(m.Groups[1].Value) : null;
+        PacketsLine().Matches(dumpcapStderr) is { Count: > 0 } all ? long.Parse(all[^1].Groups[1].Value) : null;
 
     [GeneratedRegex(@"Packets(?: captured)?\s*:\s*(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex PacketsLine();

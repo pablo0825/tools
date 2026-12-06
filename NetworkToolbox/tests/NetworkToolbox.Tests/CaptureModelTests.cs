@@ -46,6 +46,9 @@ public sealed class CaptureModelTests
     [DataRow("File: x.pcapng\r\nPackets captured: 1284\r\nPackets received/dropped on interface", 1284L)]
     [DataRow("Packets: 7", 7L)]
     [DataRow("Capturing on 'Ethernet'", null)]
+    [DataRow("Capturing on 'Ethernet'\rPackets: 1\rPackets: 37\rPackets: 1484\r\nPackets captured: 1484\r\n" +
+             "Packets received/dropped on interface 'Ethernet': 1484/0 (pcap:0/dumpcap:0/flushed:0/ps_ifdrop:0) (100.0%)", 1484L)]
+    [DataRow("Packets: 1\nPackets: 2\nPackets: 9\n", 9L)]
     public void PacketCount_FromStderr(string stderr, long? expected) => Assert.AreEqual(expected, CaptureArgs.PacketCount(stderr));
 
     [TestMethod]
