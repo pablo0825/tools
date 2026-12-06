@@ -8,19 +8,19 @@ namespace NetworkToolbox.Tests;
 [TestClass]
 public sealed class ScanParserTests
 {
-    private const string Sample = "alive|plc-01|192.168.1.2|10-11-12-13-14-15|Vendor A\nunknown|192.168.1.3|00-00-00-00-00-00\n" +
-        "dead|old-pc|192.168.1.4|11-22-33-44-55-66\nalive|192.168.2.1|01-02-03-04-05-06\nError 999.1.1.1";
+    private const string Sample = "alive|plc-01|192.168.0.2|10-11-12-13-14-15|Vendor A\nunknown|192.168.0.3|00-00-00-00-00-00\n" +
+        "dead|old-pc|192.168.0.4|11-22-33-44-55-66\nalive|192.168.0.201|01-02-03-04-05-06\nError 999.1.1.1";
 
-    private static readonly ScanRange Range = ScanRange.Parse("192.168.1.1", "192.168.1.254");
-
-    [TestMethod]
-    public void Range_Text() => Assert.AreEqual("192.168.1.1-192.168.1.254", Range.Text);
+    private static readonly ScanRange Range = ScanRange.Parse("192.168.0.1", "192.168.0.200");
 
     [TestMethod]
-    public void Range_SingleHost() => Assert.AreEqual(1, ScanRange.Parse("192.168.1.20", "192.168.1.20").Count);
+    public void Range_Text() => Assert.AreEqual("192.168.0.1-192.168.0.200", Range.Text);
 
     [TestMethod]
-    [DataRow("192.168.1.254", "192.168.1.1")]
+    public void Range_SingleHost() => Assert.AreEqual(1, ScanRange.Parse("192.168.0.20", "192.168.0.20").Count);
+
+    [TestMethod]
+    [DataRow("192.168.0.200", "192.168.0.1")]
     [DataRow("10.0.0.1", "10.0.5.1")]
     [DataRow("invalid", "10.0.0.1")]
     public void Range_Rejects(string first, string last) =>
@@ -57,7 +57,7 @@ public sealed class ScanParserTests
     [TestMethod]
     public void Loose_TabFieldsAndColonMac()
     {
-        var rows = ScanResultParser.Parse("192.168.1.8\tAlive\tPLC\tAA:BB:CC:DD:EE:FF\tVendor", ScanRange.Parse("192.168.1.1", "192.168.1.10"));
+        var rows = ScanResultParser.Parse("192.168.0.8\tAlive\tPLC\tAA:BB:CC:DD:EE:FF\tVendor", ScanRange.Parse("192.168.0.1", "192.168.0.10"));
         Assert.AreEqual("AA-BB-CC-DD-EE-FF", rows[0].Mac);
         Assert.IsTrue(rows[0].Online);
     }
@@ -66,27 +66,27 @@ public sealed class ScanParserTests
     public void Table_KeepsEmptyColumns()
     {
         const string text = "﻿Status | Name | IP | Manufacturer | MAC address | Type\r\n" +
-            "Alive |  | 192.168.1.9 | Vendor B | 00:1a:2b:3c:4d:5e | PLC\r\n" +
-            "Dead | pc | 192.168.1.10 |  | 00-00-00-00-00-00 | \r\n" +
+            "Alive |  | 192.168.0.9 | Vendor B | 00:1a:2b:3c:4d:5e | PLC\r\n" +
+            "Dead | pc | 192.168.0.10 |  | 00-00-00-00-00-00 | \r\n" +
             "broken | line\r\n";
         var rows = ScanResultParser.Parse(text, Range);
         Assert.HasCount(2, rows);
-        Assert.AreEqual(new ScanRow("192.168.1.9", true, "", "00-1A-2B-3C-4D-5E", "Vendor B | Type: PLC"), rows[0]);
-        Assert.AreEqual(new ScanRow("192.168.1.10", false, "pc", "", ""), rows[1]);
+        Assert.AreEqual(new ScanRow("192.168.0.9", true, "", "00-1A-2B-3C-4D-5E", "Vendor B | Type: PLC"), rows[0]);
+        Assert.AreEqual(new ScanRow("192.168.0.10", false, "pc", "", ""), rows[1]);
     }
 
     [TestMethod]
     public void Table_FallsBackToNetbiosName()
     {
-        const string text = "Status | Name | NetBIOS name | IP | MAC address\nAlive |  | NB-01 | 192.168.1.5 | ";
+        const string text = "Status | Name | NetBIOS name | IP | MAC address\nAlive |  | NB-01 | 192.168.0.5 | ";
         Assert.AreEqual("NB-01", ScanResultParser.Parse(text, Range)[0].Name);
     }
 
     [TestMethod]
     public void Parse_SortsByAddress()
     {
-        var rows = ScanResultParser.Parse("alive 192.168.1.20\nalive 192.168.1.3", Range);
-        CollectionAssert.AreEqual(new[] { "192.168.1.3", "192.168.1.20" }, rows.Select(r => r.Ip).ToList());
+        var rows = ScanResultParser.Parse("alive 192.168.0.20\nalive 192.168.0.3", Range);
+        CollectionAssert.AreEqual(new[] { "192.168.0.3", "192.168.0.20" }, rows.Select(r => r.Ip).ToList());
     }
 
     [TestMethod]

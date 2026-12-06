@@ -9,10 +9,10 @@ public sealed class CaptureModelTests
     [TestMethod]
     public void Device_UsesExactAdapterGuid()
     {
-        var adapter = FakeNetwork.Adapter("乙太網路", "192.168.10.25") with { Id = "A902D133-DA6C-4CD1-BD2C-6E0E9683147F" };
+        var adapter = FakeNetwork.Adapter("乙太網路", "192.168.0.25") with { Id = "A902D133-DA6C-4CD1-BD2C-6E0E9683147F" };
         var capture = CaptureAdapter.FromAdapter(adapter);
         Assert.AreEqual(@"\Device\NPF_{A902D133-DA6C-4CD1-BD2C-6E0E9683147F}", capture.Device);
-        Assert.AreEqual("乙太網路　192.168.10.25", capture.Label);
+        Assert.AreEqual("乙太網路　192.168.0.25", capture.Label);
         Assert.AreEqual(capture.Device, CaptureAdapter.DeviceFor("{a902d133-da6c-4cd1-bd2c-6e0e9683147f}"));
     }
 

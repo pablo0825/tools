@@ -8,7 +8,7 @@ public sealed class IPv4Tests
 {
     [TestMethod]
     [DataRow("0.0.0.0")]
-    [DataRow("192.168.1.20")]
+    [DataRow("192.168.0.20")]
     [DataRow("255.255.255.255")]
     public void Valid(string ip) => Assert.IsTrue(IPv4.IsValid(ip));
 
