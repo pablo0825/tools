@@ -47,7 +47,7 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Margin="4,0,22,0"><Run Text="{x:Static core:Strings.StatSent}" /><Run Text="{Binding Stats.Sent, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
                     <TextBlock Margin="0,0,22,0"><Run Text="{x:Static core:Strings.StatReceived}" /><Run Text="{Binding Stats.Received, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
-                    <TextBlock Margin="0,0,22,0"><Run Text="{x:Static core:Strings.StatLoss}" /><Run x:Name="LossRun" Text="{Binding Stats.LossText, Mode=OneWay}" FontWeight="Bold">
+                    <TextBlock Margin="0,0,22,0"><Run Text="{x:Static core:Strings.StatLoss}" /><Run Text="{Binding Stats.LossText, Mode=OneWay}" FontWeight="Bold">
                         <Run.Style>
                             <Style TargetType="Run">
                                 <Style.Triggers>

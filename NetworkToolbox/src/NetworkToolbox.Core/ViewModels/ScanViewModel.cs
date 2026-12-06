@@ -20,7 +20,7 @@ public sealed class ScanViewModel : ObservableObject
     {
         (_network, _advanced, _basic, _images, _folder) = (network, advanced, basic, images, folder);
         StartCommand = new AsyncRelayCommand(RunAsync, () => !IsRunning);
-        StopCommand = new RelayCommand(() => _stop?.Cancel(), () => IsRunning);
+        StopCommand = new RelayCommand(Stop, () => IsRunning);
         SaveCsvCommand = new RelayCommand(SaveCsv, CanSave);
         SaveImageCommand = new RelayCommand(SaveImages, CanSave);
     }
@@ -51,6 +51,8 @@ public sealed class ScanViewModel : ObservableObject
     public string SaveNote { get; private set => Set(ref field, value); } = "";
     public bool CanEdit => !IsRunning;
     public bool IsRunning { get; private set { if (Set(ref field, value)) OnRunningChanged(); } }
+
+    public void Stop() => _stop?.Cancel();
 
     public void LoadAdapters()
     {

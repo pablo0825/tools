@@ -99,3 +99,46 @@ internal sealed class FakeImages : IScanImageExporter
         return rows.Chunk(IScanImageExporter.RowsPerPage).Select((_, i) => $"page{i}.png").ToList();
     }
 }
+
+internal sealed class FakeCaptureEngine : ICaptureEngine
+{
+    public List<CaptureRequest> Requests { get; } = [];
+    public FakeSession? Current { get; private set; }
+    public string? FailWith { get; set; }
+
+    public Task<ICaptureSession> StartAsync(CaptureRequest request)
+    {
+        if (FailWith is not null) throw new InvalidOperationException(FailWith);
+        Requests.Add(request);
+        Current = new FakeSession(request.OutputPath);
+        return Task.FromResult<ICaptureSession>(Current);
+    }
+}
+
+internal sealed class FakeSession(string output) : ICaptureSession
+{
+    private readonly TaskCompletionSource<CaptureResult> _done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public PreviewSnapshot Snapshot { get; set; } = new(0, []);
+    public bool Disposed { get; private set; }
+    public Task<CaptureResult> Completion => _done.Task;
+
+    public void RequestStop() => Finish();
+
+    public void Finish(long? packets = 42)
+    {
+        File.WriteAllText(output, "pcapng");
+        _done.TrySetResult(new CaptureResult(true, packets));
+    }
+
+    public void Fail(string message) => _done.TrySetResult(new CaptureResult(false, null, message));
+
+    public PreviewSnapshot Preview() => Snapshot;
+
+    public void Dispose() => Disposed = true;
+}
+
+internal sealed class FakeClock
+{
+    public DateTime Now { get; set; } = new(2026, 1, 1, 8, 0, 0);
+}

@@ -18,6 +18,7 @@ public static class Composition
         var advanced = new AdvancedScanner(runner, ToolLocator.FindScannerConsole, AppPaths.Pending);
         var scan = new ScanViewModel(network, advanced, new BasicPingScanner(probe), new ScanImageExporter(), folder);
         var connection = new ConnectionViewModel(probe, folder, dialogs);
-        return new MainViewModel(folder, localNet, scan, connection, new CaptureViewModel());
+        var capture = new CaptureViewModel(network, new DumpcapEngine(runner), new PendingCaptures(AppPaths.Pending), folder);
+        return new MainViewModel(dialogs, folder, localNet, scan, connection, capture);
     }
 }

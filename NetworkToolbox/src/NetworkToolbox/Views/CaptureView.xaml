@@ -5,9 +5,106 @@
              xmlns:core="clr-namespace:NetworkToolbox.Core;assembly=NetworkToolbox.Core">
     <DockPanel>
         <Border Style="{StaticResource PageHeader}">
-            <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavCapture}" />
+            <StackPanel>
+                <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavCapture}" Margin="0,0,0,12" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="96" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.CaptureAdapterLabel}" />
+                        <ComboBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding SelectedAdapter}" DisplayMemberPath="Label"
+                                  IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.CaptureTarget}" />
+                        <TextBox Text="{Binding TargetIp, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.CaptureMinutes}" />
+                        <TextBox Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <Border Grid.Column="3" Style="{StaticResource Segments}" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource SegFirst}" Content="{x:Static core:Strings.Start}" Command="{Binding StartCommand}" />
+                            <Button Style="{StaticResource SegMiddle}" Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" />
+                            <Button Style="{StaticResource SegStop}" Content="{x:Static core:Strings.Stop}" Command="{Binding StopCommand}" />
+                        </StackPanel>
+                    </Border>
+                    <Button Grid.Column="4" Style="{StaticResource IconButton}" VerticalAlignment="Bottom" Command="{Binding SaveCommand}"
+                            ToolTip="{x:Static core:Strings.SaveCaptureTip}" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="{x:Static core:Strings.SaveCapture}">
+                        <v:Icon Data="{StaticResource IconSave}" TextElement.Foreground="#15803D" />
+                    </Button>
+                    <TextBlock Grid.Column="5" Style="{StaticResource Muted}" Text="{Binding SegmentsNote}" Margin="10,0,0,8"
+                               VerticalAlignment="Bottom" Visibility="{Binding CanEdit, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </StackPanel>
         </Border>
-        <v:StatusBanner Kind="Idle" />
-        <Border Style="{StaticResource Card}" />
+
+        <v:StatusBanner Kind="{Binding Banner.Kind}" Title="{Binding Banner.Title}">
+            <Grid>
+                <TextBlock Text="{Binding Banner.Text}" VerticalAlignment="Center" />
+                <DockPanel Visibility="{Binding HasMetrics, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,18,0"><Run
+                        Text="{Binding ElapsedText, Mode=OneWay}" FontWeight="Bold" FontFamily="{StaticResource Mono}" /><Run
+                        Text="{x:Static core:Strings.TimeSeparator}" /><Run Text="{Binding TotalText, Mode=OneWay}" /></TextBlock>
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="18,0,0,0"><Run
+                        Text="{x:Static core:Strings.PacketsLabel}" /><Run Text="{Binding PacketText, Mode=OneWay}" FontWeight="Bold" FontSize="15" /></TextBlock>
+                    <ProgressBar Style="{StaticResource BannerProgress}" Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Center" />
+                </DockPanel>
+            </Grid>
+        </v:StatusBanner>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <Border Style="{StaticResource CardTitle}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding PreviewNote}" Foreground="#5B6470" />
+                        <TextBlock Text="{x:Static core:Strings.LivePackets}" FontWeight="Bold" />
+                    </DockPanel>
+                </Border>
+                <DataGrid x:Name="PacketGrid" Style="{StaticResource Table}" CellStyle="{StaticResource CompactCell}"
+                          ItemsSource="{Binding Packets}" Margin="1,0,1,1" FontFamily="{StaticResource Mono}" FontSize="12.5">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColTime}" Binding="{Binding Time}" Width="130" />
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColSource}" Binding="{Binding Source}" Width="*" />
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColDestination}" Binding="{Binding Destination}" Width="*" />
+                        <DataGridTemplateColumn Header="{x:Static core:Strings.ColProtocol}" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock x:Name="Proto" Text="{Binding Protocol}" Foreground="#3B424B" FontWeight="Medium" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Protocol}" Value="Modbus/TCP">
+                                            <Setter TargetName="Proto" Property="Foreground" Value="#1D4ED8" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Protocol}" Value="ARP">
+                                            <Setter TargetName="Proto" Property="Foreground" Value="#9A3412" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColLength}" Binding="{Binding Length}" Width="80">
+                            <DataGridTextColumn.HeaderStyle>
+                                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource TableHeader}">
+                                    <Setter Property="HorizontalContentAlignment" Value="Right" />
+                                </Style>
+                            </DataGridTextColumn.HeaderStyle>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
     </DockPanel>
 </UserControl>

@@ -114,7 +114,7 @@
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
                         <ToggleButton Style="{StaticResource ComboToggle}"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
-                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
                                Focusable="False" PopupAnimation="Slide">
                             <Border Background="White" BorderBrush="#D3D7DD" BorderThickness="1" CornerRadius="4" Margin="0,2,0,0"
                                     MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
@@ -256,6 +256,8 @@
         <Setter Property="FontSize" Value="12.5" />
     </Style>
     <Style x:Key="TableHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="FontFamily" Value="Microsoft JhengHei UI" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Background" Value="#F7F8FA" />
         <Setter Property="Foreground" Value="#5B6470" />
         <Setter Property="FontWeight" Value="Medium" />
@@ -312,6 +314,25 @@
         <Setter Property="ColumnHeaderStyle" Value="{StaticResource TableHeader}" />
         <Setter Property="CellStyle" Value="{StaticResource TableCell}" />
         <Setter Property="RowStyle" Value="{StaticResource TableRow}" />
+    </Style>
+
+    <!-- Thin progress bar inside the banner; colour follows the banner text colour. -->
+    <Style x:Key="BannerProgress" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=v:StatusBanner}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Foreground}" Opacity="0.18" CornerRadius="3" />
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" Opacity="0.8" CornerRadius="3"
+                                HorizontalAlignment="Left" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Status banner: one colour set per BannerKind (spec: shared rule). -->

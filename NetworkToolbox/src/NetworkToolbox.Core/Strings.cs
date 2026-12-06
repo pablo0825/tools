@@ -117,5 +117,47 @@ public static class Strings
     public static string ImageTitle(string range, bool partial) => $"IP 掃描  {range}" + (partial ? "（部分結果）" : "");
     public static string SavedImages(int pages) => $"已儲存 {pages} 頁圖片";
 
+    // 封包擷取
+    public const string CategoryCapture = "封包擷取";
+    public const string CaptureAdapterLabel = "網卡";
+    public const string CaptureTarget = "目標 IP（可留白）";
+    public const string CaptureMinutes = "時長（分）";
+    public const string SaveCaptureTip = "儲存封包（停止後才能儲存）";
+    public const string SaveCapture = "儲存封包";
+    public const string LivePackets = "即時封包";
+    public const string ColTime = "時間";
+    public const string ColSource = "來源 IP";
+    public const string ColDestination = "目的 IP";
+    public const string ColProtocol = "協定";
+    public const string ColLength = "長度";
+    public const string Capturing = "擷取中";
+    public const string CaptureStopping = "正在停止…";
+    public const string CapturePaused = "已暫停";
+    public const string CaptureStopped = "擷取已停止";
+    public const string NoPacketsYet = "還沒抓到封包，請確認網卡和目標 IP";
+    public const string PacketsLabel = "封包 ";
+    public const string TimeSeparator = " ／ ";
+    public const string WaitingPackets = "等待封包…";
+    public const string NoIpv4 = "沒有 IPv4";
+    public const string PickAdapter = "請先選擇網卡";
+    public const string InvalidCaptureTarget = "目標 IP 格式不正確";
+    public const string InvalidMinutes = "擷取時長必須介於 1 到 120 分鐘";
+    public const string DumpcapMissing = "未找到 Wireshark，請使用安裝工具箱安裝。";
+    public const string TsharkMissing = "即時封包表格需要 TShark，請在 Wireshark 安裝程式補裝。";
+    public const string NpcapMissing = "未找到 Npcap。請開啟安裝工具箱，按「補裝 Npcap」。";
+    public const string CaptureForced = "擷取未回應停止，已強制結束；暫存封包可能不完整，已保留供檢查。";
+    public const string CaptureNoFile = "擷取沒有產生檔案。";
+    public const string CaptureStopFailed = "無法送出擷取停止訊號。";
+    public const string CaptureCopyMismatch = "複製長度不符，暫存檔仍保留。";
+    public const string StopBeforeClose = "工作仍在進行，要先停止再關閉嗎？";
+    public const string UnsavedCaptureClose = "封包尚未儲存。關閉後保留暫存，下次開啟可繼續儲存。確定關閉？";
+    public static string DumpcapExit(int code, string detail) => $"dumpcap 結束碼 {code}：{detail}";
+    public static string PreviewCount(long count) => $"本段 {count:N0} 筆，顯示最近 500 筆";
+    public static string PreviewFailed(string error) => $"封包預覽無法更新：{error}";
+    public static string SegmentsUnsaved(int count) => $"尚未儲存 {count} 段";
+    public static string SegmentsSaved(int count) => $"已儲存 {count} 段";
+    public static string PendingFound(int count) => $"已找到 {count} 段未儲存封包，可按儲存。";
+    public static string CaptureTargetExists(string path) => $"目的檔案已存在，暫存檔仍保留：{path}";
+
     public static string Version(string version) => $"v{version}";
 }
