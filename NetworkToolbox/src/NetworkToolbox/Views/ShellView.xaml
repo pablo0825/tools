@@ -1,0 +1,48 @@
+<UserControl x:Class="NetworkToolbox.Views.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:NetworkToolbox.Views"
+             xmlns:vm="clr-namespace:NetworkToolbox.Core.ViewModels;assembly=NetworkToolbox.Core"
+             xmlns:core="clr-namespace:NetworkToolbox.Core;assembly=NetworkToolbox.Core"
+             FontFamily="Microsoft JhengHei UI" FontSize="13" Foreground="#1B1F24">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type vm:LocalNetViewModel}"><v:LocalNetView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ScanViewModel}"><v:ScanView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ConnectionViewModel}"><v:ConnectionView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CaptureViewModel}"><v:CaptureView /></DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="188" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Background="#18202B">
+            <StackPanel DockPanel.Dock="Top" Margin="20,18,20,16">
+                <TextBlock Text="{Binding Title}" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,2" />
+                <TextBlock Text="{Binding VersionText}" Foreground="#9AA4B2" FontSize="12" />
+            </StackPanel>
+            <Border DockPanel.Dock="Bottom" BorderBrush="#2B3645" BorderThickness="0,1,0,0" Margin="10,0,10,18" Padding="10,12,10,0">
+                <StackPanel>
+                    <TextBlock Text="{Binding Folder.Path}" ToolTip="{x:Static core:Strings.OutputFolder}" Foreground="#E5E9EF"
+                               FontSize="12" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,8" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SidebarButton}" Width="36" Margin="6,0,0,0"
+                                Command="{Binding Folder.OpenCommand}" ToolTip="{x:Static core:Strings.OpenOutputFolder}"
+                                AutomationProperties.Name="{x:Static core:Strings.OpenOutputFolder}">
+                            <v:Icon Data="{StaticResource IconFolder}" />
+                        </Button>
+                        <Button Style="{StaticResource SidebarButton}" Content="{x:Static core:Strings.Browse}"
+                                Command="{Binding Folder.BrowseCommand}" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <ListBox Style="{StaticResource NavList}" ItemContainerStyle="{StaticResource NavItem}" Margin="10,0"
+                     ItemsSource="{Binding Pages}" SelectedItem="{Binding Selected}" />
+        </DockPanel>
+
+        <Border Grid.Column="1" Background="#F3F4F6">
+            <ContentControl Content="{Binding Selected.Page}" Focusable="False" />
+        </Border>
+    </Grid>
+</UserControl>
