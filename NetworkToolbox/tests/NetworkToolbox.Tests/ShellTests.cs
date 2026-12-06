@@ -55,7 +55,7 @@ public sealed class ShellTests
     public void MainViewModel_HasFourPagesInSpecOrder()
     {
         var main = TestApp.Shell();
-        CollectionAssert.AreEqual(new[] { "localnet", "scan", "connection", "capture" }, main.Pages.Select(p => p.Key).ToList());
+        CollectionAssert.AreEqual(new[] { "localnet", "capture", "scan", "connection" }, main.Pages.Select(p => p.Key).ToList());
         Assert.AreSame(main.Pages[0], main.Selected);
         Assert.AreEqual(Strings.AppTitle, main.Title);
     }
