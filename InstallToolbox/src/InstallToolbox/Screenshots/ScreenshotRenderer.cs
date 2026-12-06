@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using InstallToolbox.Core.ViewModels;
 using InstallToolbox.Views;
 
@@ -24,19 +25,40 @@ internal static class ScreenshotRenderer
         await viewModel.InitializeAsync();
         _ = viewModel.InstallAllCommand.ExecuteAsync(); // demo winget never finishes: shows the progress panel
         Directory.CreateDirectory(folder);
-        SavePng(Render(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));
+        SavePng(await RenderAsync(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));
     }
 
     // Same as the window (SizeToContent="Height"): fixed width, height fits the content.
-    private static RenderTargetBitmap Render(FrameworkElement view)
+    private static async Task<RenderTargetBitmap> RenderAsync(FrameworkElement view)
     {
-        view.Measure(new Size(Width, double.PositiveInfinity));
-        var height = Math.Ceiling(view.DesiredSize.Height);
-        view.Arrange(new Rect(0, 0, Width, height));
-        view.UpdateLayout();
+        var height = await MeasureHeightAsync(view);
         var bitmap = new RenderTargetBitmap(Width, (int)height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(view);
         return bitmap;
+    }
+
+    // Bindings and item containers settle over several layout passes, so the first desired
+    // height is too small (CI got 249 px). Lay out until the desired height stops changing.
+    private static async Task<double> MeasureHeightAsync(FrameworkElement view)
+    {
+        double height = 0;
+        for (var pass = 0; pass < 10; pass++)
+        {
+            var desired = LayOut(view);
+            if (desired == height) break;
+            height = desired;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
+        return height;
+    }
+
+    // Returns the desired height after a full pass; UpdateLayout re-measures but keeps the old arrange rect.
+    private static double LayOut(FrameworkElement view)
+    {
+        view.Measure(new Size(Width, double.PositiveInfinity));
+        view.Arrange(new Rect(0, 0, Width, Math.Ceiling(view.DesiredSize.Height)));
+        view.UpdateLayout();
+        return Math.Ceiling(view.DesiredSize.Height);
     }
 
     private static void SavePng(BitmapSource bitmap, string path)

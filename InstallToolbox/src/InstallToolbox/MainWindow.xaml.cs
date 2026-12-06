@@ -11,6 +11,7 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height; // SizeToContent never grows past the screen; the page scrolls instead
         DataContext = _viewModel = viewModel;
         ContentRendered += async (_, _) => await _viewModel.RefreshCommand.ExecuteAsync();
     }
