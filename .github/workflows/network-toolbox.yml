@@ -1,0 +1,61 @@
+name: NetworkToolbox
+
+on:
+  push:
+    paths: ['NetworkToolbox/**', '.github/workflows/network-toolbox.yml']
+  pull_request:
+    paths: ['NetworkToolbox/**', '.github/workflows/network-toolbox.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: NetworkToolbox
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Test
+        run: dotnet test NetworkToolbox.slnx -c Release
+
+      - name: Publish exe
+        run: dotnet publish src/NetworkToolbox/NetworkToolbox.csproj -c Release -o publish
+
+      - name: Smoke test (exe starts and stays open 5s)
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/NetworkToolbox.exe -PassThru
+          Start-Sleep -Seconds 5
+          if ($p.HasExited) { throw "exe exited early, code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Screenshots (printed as base64 for review)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'shots'
+          $p = Start-Process publish/NetworkToolbox.exe -ArgumentList '--screenshots', $dir -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force; throw 'screenshot run timed out' }
+          if ($p.ExitCode -ne 0) { throw "screenshot run failed, code $($p.ExitCode)" }
+          Get-ChildItem $dir -Filter *.png | ForEach-Object {
+            "===SHOT $($_.Name)==="
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            "===END==="
+          }
+
+      - name: Show crash details
+        if: failure()
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TEMP 'NetworkToolbox-crash.log'
+          if (Test-Path $log) { Get-Content $log }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 3 -ErrorAction SilentlyContinue | Format-List Message
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetworkToolbox
+          path: NetworkToolbox/publish/NetworkToolbox.exe

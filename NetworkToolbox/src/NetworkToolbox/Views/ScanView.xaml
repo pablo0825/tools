@@ -1,0 +1,118 @@
+<UserControl x:Class="NetworkToolbox.Views.ScanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:NetworkToolbox.Views"
+             xmlns:core="clr-namespace:NetworkToolbox.Core;assembly=NetworkToolbox.Core">
+    <DockPanel>
+        <Border Style="{StaticResource PageHeader}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavScan}" Margin="0,0,0,12" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- Fits the 900 px minimum window: inputs shrink, the 開始/停止 group never does. -->
+                        <ColumnDefinition Width="2*" MinWidth="120" />
+                        <ColumnDefinition Width="*" MinWidth="105" MaxWidth="140" />
+                        <ColumnDefinition Width="*" MinWidth="105" MaxWidth="140" />
+                        <ColumnDefinition Width="*" MinWidth="130" MaxWidth="170" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.ScanAdapter}" />
+                        <ComboBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding SelectedAdapter}" DisplayMemberPath="Label"
+                                  IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.FirstIp}" />
+                        <TextBox Text="{Binding FirstIp, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.LastIp}" />
+                        <TextBox Text="{Binding LastIp, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.ScanMode}" />
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <Border Grid.Column="4" Style="{StaticResource Segments}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource SegFirst}" Content="{x:Static core:Strings.Start}" Command="{Binding StartCommand}" />
+                            <Button Style="{StaticResource SegStop}" Content="{x:Static core:Strings.Stop}" Command="{Binding StopCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <v:StatusBanner Kind="{Binding Banner.Kind}" Title="{Binding Banner.Title}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                            Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding SaveNote}" ToolTip="{Binding SaveNote}" VerticalAlignment="Center" Margin="0,0,12,0"
+                               MaxWidth="160" TextTrimming="CharacterEllipsis" />
+                    <Button Style="{StaticResource BannerButton}" Command="{Binding SaveCsvCommand}" Margin="0,0,8,0"
+                            ToolTip="{x:Static core:Strings.SaveCsvTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <v:Icon Data="{StaticResource IconSave}" TextElement.Foreground="#15803D" Margin="0,0,6,0" />
+                            <TextBlock Text="{x:Static core:Strings.Csv}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BannerButton}" Command="{Binding SaveImageCommand}"
+                            ToolTip="{x:Static core:Strings.SaveImageTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <v:Icon Data="{StaticResource IconImage}" TextElement.Foreground="#15803D" Margin="0,0,6,0" />
+                            <TextBlock Text="{x:Static core:Strings.Image}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibility}}"><Run
+                    Text="{x:Static core:Strings.SummaryTotal}" /><Run Text="{Binding Total, Mode=OneWay}" FontWeight="Bold" /><Run
+                    Text="{x:Static core:Strings.SummaryOnline}" /><Run Text="{Binding OnlineCount, Mode=OneWay}" FontWeight="Bold" Foreground="#166534" /><Run
+                    Text="{x:Static core:Strings.SummaryNoReply}" /><Run Text="{Binding NoReplyCount, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                <TextBlock Text="{Binding Banner.Text}" VerticalAlignment="Center" />
+            </DockPanel>
+        </v:StatusBanner>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <Border Style="{StaticResource CardTitle}">
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" Content="{x:Static core:Strings.OnlineOnly}" IsChecked="{Binding OnlineOnly}" />
+                        <TextBlock Text="{x:Static core:Strings.ScanResults}" FontWeight="Bold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <DataGrid Style="{StaticResource Table}" CellStyle="{StaticResource CompactCell}" ItemsSource="{Binding VisibleRows}" Margin="1,0,1,1">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource TableRow}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Online}" Value="False">
+                                    <Setter Property="Foreground" Value="#8A929C" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColIp}" Binding="{Binding Ip}" Width="130" ElementStyle="{StaticResource MonoText}" />
+                        <DataGridTemplateColumn Header="{x:Static core:Strings.ColStatus}" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#C5CBD3" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding StatusText}" />
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Online}" Value="True">
+                                            <Setter TargetName="Dot" Property="Fill" Value="#16A34A" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColName}" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColMac}" Binding="{Binding Mac}" Width="150" ElementStyle="{StaticResource MonoText}" />
+                        <DataGridTextColumn Header="{x:Static core:Strings.ColVendor}" Binding="{Binding Vendor}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>
