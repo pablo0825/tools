@@ -18,5 +18,5 @@ public sealed class DialogService : IDialogService
         MessageBox.Show(message, Strings.AppTitle, MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK;
 
     public void OpenFolder(string path) =>
-        Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { path }, UseShellExecute = false });
+        Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
 }

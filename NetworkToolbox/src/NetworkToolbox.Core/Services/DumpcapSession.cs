@@ -15,7 +15,8 @@ internal sealed class DumpcapSession : ICaptureSession
         ConsoleControl.RestoreCtrlC();
         var info = new ProcessStartInfo(dumpcap)
         {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
         };
         CaptureArgs.Dumpcap(request).ForEach(info.ArgumentList.Add);
         _process = Process.Start(info)!;

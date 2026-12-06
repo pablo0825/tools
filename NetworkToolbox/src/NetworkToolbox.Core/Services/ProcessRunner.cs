@@ -10,6 +10,7 @@ public sealed class ProcessRunner : IProcessRunner
     {
         using var process = new Process { StartInfo = StartInfo(exe, args, encoding) };
         process.Start();
+        process.StandardInput.Close(); // stdin is redirected only so no std handle is inherited
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var error = process.StandardError.ReadToEndAsync(CancellationToken.None);
         try { await process.WaitForExitAsync(token).ConfigureAwait(false); }
@@ -35,7 +36,7 @@ public sealed class ProcessRunner : IProcessRunner
         var info = new ProcessStartInfo(exe)
         {
             UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = encoding, StandardErrorEncoding = encoding,
         };
         foreach (var arg in args) info.ArgumentList.Add(arg);
