@@ -9,9 +9,10 @@
                 <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavCapture}" Margin="0,0,0,12" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="170" />
-                        <ColumnDefinition Width="96" />
+                        <!-- Fits the 900 px minimum window: inputs shrink, the three-button group and save never do. -->
+                        <ColumnDefinition Width="2*" MinWidth="90" />
+                        <ColumnDefinition Width="*" MinWidth="90" MaxWidth="170" />
+                        <ColumnDefinition Width="*" MinWidth="70" MaxWidth="96" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />

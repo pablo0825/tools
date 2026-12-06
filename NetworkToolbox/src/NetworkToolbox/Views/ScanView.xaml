@@ -9,10 +9,11 @@
                 <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavScan}" Margin="0,0,0,12" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="170" />
+                        <!-- Fits the 900 px minimum window: inputs shrink, the 開始/停止 group never does. -->
+                        <ColumnDefinition Width="2*" MinWidth="120" />
+                        <ColumnDefinition Width="*" MinWidth="105" MaxWidth="140" />
+                        <ColumnDefinition Width="*" MinWidth="105" MaxWidth="140" />
+                        <ColumnDefinition Width="*" MinWidth="130" MaxWidth="170" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
@@ -46,7 +47,8 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
                             Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{Binding SaveNote}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding SaveNote}" ToolTip="{Binding SaveNote}" VerticalAlignment="Center" Margin="0,0,12,0"
+                               MaxWidth="160" TextTrimming="CharacterEllipsis" />
                     <Button Style="{StaticResource BannerButton}" Command="{Binding SaveCsvCommand}" Margin="0,0,8,0"
                             ToolTip="{x:Static core:Strings.SaveCsvTip}">
                         <StackPanel Orientation="Horizontal">
@@ -62,7 +64,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <TextBlock VerticalAlignment="Center" Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibility}}"><Run
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding HasSummary, Converter={StaticResource BoolToVisibility}}"><Run
                     Text="{x:Static core:Strings.SummaryTotal}" /><Run Text="{Binding Total, Mode=OneWay}" FontWeight="Bold" /><Run
                     Text="{x:Static core:Strings.SummaryOnline}" /><Run Text="{Binding OnlineCount, Mode=OneWay}" FontWeight="Bold" Foreground="#166534" /><Run
                     Text="{x:Static core:Strings.SummaryNoReply}" /><Run Text="{Binding NoReplyCount, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
