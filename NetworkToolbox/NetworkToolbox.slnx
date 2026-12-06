@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetworkToolbox/NetworkToolbox.csproj" />
+    <Project Path="src/NetworkToolbox.Core/NetworkToolbox.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetworkToolbox.Tests/NetworkToolbox.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Logic only: no WPF, so it builds and tests on any OS. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>NetworkToolbox.Core</RootNamespace>
+  </PropertyGroup>
+</Project>
