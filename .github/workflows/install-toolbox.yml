@@ -34,6 +34,19 @@ jobs:
           if ($p.HasExited) { throw "exe exited early, code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
 
+      - name: Screenshots (printed as base64 for review)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'shots'
+          $p = Start-Process publish/InstallToolbox.exe -ArgumentList '--screenshots', $dir -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force; throw 'screenshot run timed out' }
+          if ($p.ExitCode -ne 0) { throw "screenshot run failed, code $($p.ExitCode)" }
+          Get-ChildItem $dir -Filter *.png | ForEach-Object {
+            "===SHOT $($_.Name)==="
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            "===END==="
+          }
+
       - name: Show crash details
         if: failure()
         shell: pwsh
