@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InstallToolbox/InstallToolbox.csproj" />
+    <Project Path="src/InstallToolbox.Core/InstallToolbox.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InstallToolbox.Tests/InstallToolbox.Tests.csproj" />
+  </Folder>
+</Solution>
