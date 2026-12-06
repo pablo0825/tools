@@ -63,6 +63,7 @@ public static class Strings
     public static string Removing(string name) => $"正在移除 {name}（1/1）";
     public static string Elapsed(int seconds) => $"已 {seconds} 秒";
     public static string MissingVersion(string name) => $"{name} 尚未取得安裝版本，請重新檢查。";
+    public static string WingetExitCode(int code) => $"WinGet 結束碼：{code}";
     public static string WingetFailed(int code, string logPath) => $"WinGet 結束碼：{code}。詳細記錄：{logPath}";
     public static string Crashed(string logPath) => $"程式發生錯誤，詳細內容已存到：\n{logPath}";
     public static string PackageResult(string name, string message) => $"{name}：{message}";

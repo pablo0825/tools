@@ -32,9 +32,11 @@ public partial class App : Application
 
     private static MainViewModel CreateMainViewModel()
     {
-        var registry = new WindowsRegistry();
-        var finder = new ExecutableFinder(new FileSystem(), registry, SearchLocations.FromEnvironment);
-        return new MainViewModel(PackageCatalog.All, new DetectionService(registry, finder));
+        var (files, registry) = (new FileSystem(), new WindowsRegistry());
+        var detection = new DetectionService(registry, new ExecutableFinder(files, registry, SearchLocations.FromEnvironment));
+        var locator = new WingetLocator(files, SearchLocations.FromEnvironment);
+        var winget = new WingetService(new HiddenProcessRunner(), locator.Find, new WingetLog(WingetLog.DefaultPath));
+        return new MainViewModel(PackageCatalog.All, detection, winget, new TcpNetworkCheck());
     }
 
     private void OnUiException(object sender, DispatcherUnhandledExceptionEventArgs e)

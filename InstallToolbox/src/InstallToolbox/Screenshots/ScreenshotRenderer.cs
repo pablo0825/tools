@@ -22,7 +22,7 @@ internal static class ScreenshotRenderer
 
     public static async Task SaveAsync(string folder)
     {
-        var viewModel = new MainViewModel(PackageCatalog.All, new DemoDetection());
+        var viewModel = new MainViewModel(PackageCatalog.All, new DemoDetection(), new DemoWinget(), new DemoNetwork());
         await viewModel.InitializeAsync();
         Directory.CreateDirectory(folder);
         SavePng(Render(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));

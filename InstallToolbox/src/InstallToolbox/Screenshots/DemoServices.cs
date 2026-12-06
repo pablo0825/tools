@@ -22,3 +22,21 @@ internal sealed class DemoDetection : IDetectionService
 
     public bool IsNpcapInstalled() => true;
 }
+
+internal sealed class DemoWinget : IWingetService
+{
+    public string LogPath => "";
+
+    public bool IsAvailable() => true;
+
+    public Task<IReadOnlyDictionary<string, VersionResult>> GetLatestVersionsAsync(IReadOnlyList<string> ids, CancellationToken cancel) =>
+        Task.FromResult<IReadOnlyDictionary<string, VersionResult>>(ids.ToDictionary(id => id, _ => new VersionResult("9.8.5")));
+
+    /// <summary>Never finishes, so the screenshot shows an install in progress.</summary>
+    public Task<int> RunAsync(IReadOnlyList<string> args) => new TaskCompletionSource<int>().Task;
+}
+
+internal sealed class DemoNetwork : INetworkCheck
+{
+    public Task<bool> IsOnlineAsync(CancellationToken cancel) => Task.FromResult(true);
+}

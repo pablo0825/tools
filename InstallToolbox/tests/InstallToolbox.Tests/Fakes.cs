@@ -50,3 +50,61 @@ internal sealed class FakeRegistry : IRegistryReader
 
     public bool ServiceExists(string name) => Services.Contains(name);
 }
+
+internal sealed class FakeRunner : IProcessRunner
+{
+    private int _running;
+    private int _calls;
+
+    public TimeSpan Delay { get; set; } = TimeSpan.Zero;
+    public Func<int, ProcessResult> Reply { get; set; } = _ => new ProcessResult(0, "1.0.0");
+    public int Calls => _calls;
+    public int MaxConcurrent { get; private set; }
+
+    public async Task<ProcessResult> RunAsync(string file, IReadOnlyList<string> args, CancellationToken cancel)
+    {
+        var call = Interlocked.Increment(ref _calls);
+        lock (this) MaxConcurrent = Math.Max(MaxConcurrent, ++_running);
+        try
+        {
+            await Task.Delay(Delay, cancel);
+            return Reply(call);
+        }
+        finally { lock (this) _running--; }
+    }
+}
+
+internal sealed class FakeWinget : IWingetService
+{
+    public bool Available { get; set; } = true;
+    public Dictionary<string, VersionResult> Versions { get; } = [];
+    public List<string> Commands { get; } = [];
+    public Func<IReadOnlyList<string>, int> ExitCode { get; set; } = _ => 0;
+    public Action<IReadOnlyList<string>>? OnRun { get; set; }
+    public TaskCompletionSource? Gate { get; set; }
+
+    public string LogPath => @"C:\temp\InstallToolbox-winget.log";
+
+    public bool IsAvailable() => Available;
+
+    public async Task<IReadOnlyDictionary<string, VersionResult>> GetLatestVersionsAsync(IReadOnlyList<string> ids, CancellationToken cancel)
+    {
+        if (Gate != null) await Gate.Task.WaitAsync(cancel);
+        return ids.ToDictionary(id => id, id => Versions.GetValueOrDefault(id) ?? new VersionResult("1.0.0"));
+    }
+
+    public async Task<int> RunAsync(IReadOnlyList<string> args)
+    {
+        Commands.Add(string.Join(' ', args));
+        if (Gate != null) await Gate.Task;
+        OnRun?.Invoke(args);
+        return ExitCode(args);
+    }
+}
+
+internal sealed class FakeNetwork : INetworkCheck
+{
+    public bool Online { get; set; } = true;
+
+    public Task<bool> IsOnlineAsync(CancellationToken cancel) => Task.FromResult(Online);
+}

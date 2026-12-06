@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using InstallToolbox.Core.ViewModels;
 
@@ -12,5 +13,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = _viewModel = viewModel;
         ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        e.Cancel = !_viewModel.TryClose();
+        base.OnClosing(e);
     }
 }
