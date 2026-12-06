@@ -57,3 +57,22 @@ internal sealed class FakeRunner : IProcessRunner
         return Task.FromResult(Result);
     }
 }
+
+internal sealed class FakeProbe : INetworkProbe
+{
+    public Func<string, int?, PingOutcome> Reply { get; set; } = (ip, _) => new(System.Net.NetworkInformation.IPStatus.Success, ip, 2, 64);
+    public TcpOutcome Tcp { get; set; } = new(TcpResult.Connected, 5);
+    public Action<int>? OnPing { get; set; }
+    public int Pings { get; private set; }
+    public List<int?> Ttls { get; } = [];
+
+    public Task<PingOutcome> PingAsync(string ip, int timeoutMs, int? ttl, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Ttls.Add(ttl);
+        OnPing?.Invoke(++Pings);
+        return Task.FromResult(Reply(ip, ttl));
+    }
+
+    public Task<TcpOutcome> ConnectAsync(string ip, int port, int timeoutMs, CancellationToken token) => Task.FromResult(Tcp);
+}

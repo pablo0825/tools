@@ -5,9 +5,100 @@
              xmlns:core="clr-namespace:NetworkToolbox.Core;assembly=NetworkToolbox.Core">
     <DockPanel>
         <Border Style="{StaticResource PageHeader}">
-            <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavConnection}" />
+            <StackPanel>
+                <TextBlock Style="{StaticResource H1}" Text="{x:Static core:Strings.NavConnection}" Margin="0,0,0,12" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.TestMode}" />
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.TargetIp}" />
+                        <TextBox Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{x:Static core:Strings.Port}" />
+                        <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsPortEnabled}" />
+                    </StackPanel>
+                    <Border Grid.Column="3" Style="{StaticResource Segments}" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource SegFirst}" Content="{x:Static core:Strings.Start}" Command="{Binding StartCommand}" />
+                            <Button Style="{StaticResource SegStop}" Content="{x:Static core:Strings.Stop}" Command="{Binding StopCommand}" />
+                        </StackPanel>
+                    </Border>
+                    <Button Grid.Column="4" Style="{StaticResource IconButton}" VerticalAlignment="Bottom" Command="{Binding SaveCommand}"
+                            ToolTip="{x:Static core:Strings.SaveTxt}" AutomationProperties.Name="{x:Static core:Strings.SaveTxt}">
+                        <v:Icon Data="{StaticResource IconSave}" TextElement.Foreground="#15803D" />
+                    </Button>
+                </Grid>
+            </StackPanel>
         </Border>
-        <v:StatusBanner Kind="Idle" />
-        <Border Style="{StaticResource Card}" />
+
+        <v:StatusBanner Kind="{Binding Banner.Kind}" Title="{Binding Banner.Title}">
+            <DockPanel Visibility="{Binding ShowStats, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Elapsed}" FontFamily="{StaticResource Mono}" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Margin="4,0,22,0"><Run Text="{x:Static core:Strings.StatSent}" /><Run Text="{Binding Stats.Sent, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                    <TextBlock Margin="0,0,22,0"><Run Text="{x:Static core:Strings.StatReceived}" /><Run Text="{Binding Stats.Received, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                    <TextBlock Margin="0,0,22,0"><Run Text="{x:Static core:Strings.StatLoss}" /><Run x:Name="LossRun" Text="{Binding Stats.LossText, Mode=OneWay}" FontWeight="Bold">
+                        <Run.Style>
+                            <Style TargetType="Run">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Stats.HasLoss}" Value="True">
+                                        <Setter Property="Foreground" Value="#B45309" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Run.Style>
+                    </Run></TextBlock>
+                    <TextBlock><Run Text="{x:Static core:Strings.StatAverage}" /><Run Text="{Binding Stats.AverageText, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                </StackPanel>
+            </DockPanel>
+        </v:StatusBanner>
+
+        <Border Style="{StaticResource Card}" Background="#111827" BorderBrush="#1F2937">
+            <DockPanel>
+                <Border Style="{StaticResource CardTitle}" BorderBrush="#1F2937">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SaveState}" Foreground="#9AA4B2" />
+                        <TextBlock Text="{x:Static core:Strings.LogTitle}" FontWeight="Bold" Foreground="#E5E9EF" />
+                    </DockPanel>
+                </Border>
+                <ListBox x:Name="LogList" ItemsSource="{Binding Log}" Background="Transparent" BorderThickness="0" Padding="16,10"
+                         FontFamily="{StaticResource Mono}" FontSize="12.5" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter Margin="0,0,0,3" />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock x:Name="Line" Text="{Binding Text}" Foreground="#D1D5DB" />
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="Info">
+                                    <Setter TargetName="Line" Property="Foreground" Value="#93C5FD" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Warning">
+                                    <Setter TargetName="Line" Property="Foreground" Value="#FBBF24" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
     </DockPanel>
 </UserControl>

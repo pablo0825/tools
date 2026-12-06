@@ -34,5 +34,50 @@ public static class Strings
     public const string VirtualTag = "虛擬";
     public const string IpconfigFailed = "讀取 ipconfig /all 失敗。";
 
+    public static string InvalidIp(string? text) => $"無效的 IPv4：{text}";
+
+    // Shared buttons
+    public const string Start = "▶ 開始";
+    public const string Stop = "■ 停止";
+    public const string Pause = "‖ 暫停";
+    public const string Resume = "▶ 繼續";
+    public const string NotSaved = "尚未儲存";
+    public const string NotStarted = "尚未開始";
+
+    // 連線測試
+    public const string CategoryConnection = "連線測試";
+    public const string TestMode = "測試方式";
+    public const string ModePing = "持續 Ping";
+    public const string ModeTcp = "TCP 連線";
+    public const string ModeTrace = "路徑追蹤";
+    public const string TargetIp = "目標設備 IP";
+    public const string Port = "連接埠";
+    public const string LogTitle = "紀錄";
+    public const string PingRunning = "Ping 中";
+    public const string TcpRunning = "TCP 連線中";
+    public const string TraceRunning = "路徑追蹤中";
+    public const string TestDone = "測試結束";
+    public const string TestStopped = "測試已停止";
+    public const string StatSent = "已送 ";
+    public const string StatReceived = "收到 ";
+    public const string StatLoss = "遺失 ";
+    public const string StatAverage = "平均 ";
+    public const string InvalidTarget = "請輸入有效的目標 IPv4";
+    public const string InvalidPort = "連接埠必須介於 1 到 65535";
+    public const string UnsavedTestConfirm = "上一份測試尚未儲存，開始新的測試？";
+    public const string PingReached = "已到達目標";
+    public const string PingTimedOut = "逾時：沒有回應";
+    public const string PingTtlExpired = "中繼節點回應（TTL 到期）";
+    public const string HostUnreachable = "目標主機不可達";
+    public const string NetworkUnreachable = "目標網路不可達";
+    public static string PingHeader(string ip) => $"Ping {ip}（每秒一次，按停止結束）";
+    public static string TcpHeader(string ip, int port) => $"TCP {ip}:{port}（最多等待 3 秒）";
+    public static string TraceHeader(string ip) => $"路徑追蹤 {ip}（最多 30 跳）";
+    public static string PingReply(string ip, long ms, int? ttl) =>
+        $"回覆自 {ip}  時間={ms}ms" + (ttl is int t ? $"  TTL={t}" : "");
+    public static string TcpConnected(int port, long ms) => $"TCP {port} 連線成功：{ms} ms";
+    public static string TcpTimedOut(int port) => $"TCP {port} 連線逾時";
+    public static string TcpFailed(int port, string error) => $"TCP {port} 連線失敗：{error}";
+
     public static string Version(string version) => $"v{version}";
 }

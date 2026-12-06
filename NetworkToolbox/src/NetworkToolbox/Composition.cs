@@ -14,6 +14,7 @@ public static class Composition
         var network = new NetworkInfoService();
         var folder = new OutputFolderViewModel(dialogs);
         var localNet = new LocalNetViewModel(network, new IpconfigService(runner), folder);
-        return new MainViewModel(folder, localNet, new ScanViewModel(), new ConnectionViewModel(), new CaptureViewModel());
+        var connection = new ConnectionViewModel(new NetworkProbe(), folder, dialogs);
+        return new MainViewModel(folder, localNet, new ScanViewModel(), connection, new CaptureViewModel());
     }
 }
