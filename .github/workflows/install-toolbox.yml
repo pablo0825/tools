@@ -14,9 +14,9 @@ jobs:
       run:
         working-directory: InstallToolbox
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '11.0.x'
 
@@ -33,6 +33,14 @@ jobs:
           Start-Sleep -Seconds 5
           if ($p.HasExited) { throw "exe exited early, code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
+
+      - name: Show crash details
+        if: failure()
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TEMP 'InstallToolbox-crash.log'
+          if (Test-Path $log) { Get-Content $log }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 3 -ErrorAction SilentlyContinue | Format-List Message
 
       - uses: actions/upload-artifact@v4
         with:
