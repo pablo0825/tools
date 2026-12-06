@@ -25,7 +25,7 @@ tests/NetworkToolbox.Tests
 - Window 1120×760, min 900×600, font `Microsoft JhengHei UI`.
 - Left sidebar 188 px, background `#18202B`, text `#C9D1DC`, active item background `#2B3645`.
   - Title + version at top.
-  - Nav: 本機網路 / IP 掃描 / 連線測試 / 封包擷取 (icon + text, 40 px rows, radius 6).
+  - Nav (mockup order): 本機網路 / 封包擷取 / IP 掃描 / 連線測試 (icon + text, 40 px rows, radius 6).
   - Green dot `#4ADE80` on 封包擷取 while a capture is running (any page).
   - Footer: output folder path (tooltip 「成果資料夾」, no label), button 「瀏覽…」, icon button open-folder.
     Path starts **empty** every launch (not remembered). Saving with no folder opens the folder picker;

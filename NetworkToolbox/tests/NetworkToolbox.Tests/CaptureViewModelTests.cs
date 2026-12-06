@@ -165,10 +165,10 @@ public sealed class CaptureViewModelTests
         var vm = NewVm(dialogs);
         var main = TestApp.Shell(dialogs, vm);
         await vm.StartCommand.ExecuteAsync();
-        Assert.IsTrue(main.Pages[3].HasDot);
+        Assert.IsTrue(main.Pages[1].HasDot);
         Assert.AreEqual(CloseDecision.StopThenClose, main.DecideClose());
         await main.StopAllAsync();
-        Assert.IsFalse(main.Pages[3].HasDot);
+        Assert.IsFalse(main.Pages[1].HasDot);
         dialogs.ConfirmAnswer = false;
         Assert.AreEqual(CloseDecision.Cancel, main.DecideClose());
         Assert.AreEqual(Strings.UnsavedCaptureClose, dialogs.Confirmations[^1]);

@@ -10,6 +10,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly ScanViewModel _scan;
     private readonly ConnectionViewModel _connection;
     private readonly CaptureViewModel _capture;
+    private readonly NavItem _captureNav;
 
     public MainViewModel(IDialogService dialogs, OutputFolderViewModel folder, LocalNetViewModel localNet, ScanViewModel scan,
         ConnectionViewModel connection, CaptureViewModel capture)
@@ -18,9 +19,9 @@ public sealed class MainViewModel : ObservableObject
         Pages =
         [
             new NavItem("localnet", Strings.NavLocalNet, "IconMonitor", localNet),
+            _captureNav = new NavItem("capture", Strings.NavCapture, "IconPulse", capture),
             new NavItem("scan", Strings.NavScan, "IconSearch", scan),
             new NavItem("connection", Strings.NavConnection, "IconArrow", connection),
-            new NavItem("capture", Strings.NavCapture, "IconPulse", capture),
         ];
         Selected = Pages[0];
         capture.PropertyChanged += OnCaptureChanged;
@@ -59,6 +60,6 @@ public sealed class MainViewModel : ObservableObject
 
     private void OnCaptureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(CaptureViewModel.IsCapturing)) Pages[3].HasDot = _capture.IsCapturing;
+        if (e.PropertyName == nameof(CaptureViewModel.IsCapturing)) _captureNav.HasDot = _capture.IsCapturing;
     }
 }
