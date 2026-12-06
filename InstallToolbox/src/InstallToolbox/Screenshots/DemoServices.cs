@@ -1,5 +1,6 @@
 using InstallToolbox.Core.Models;
 using InstallToolbox.Core.Services;
+using InstallToolbox.Core.ViewModels;
 
 namespace InstallToolbox.Screenshots;
 
@@ -39,4 +40,26 @@ internal sealed class DemoWinget : IWingetService
 internal sealed class DemoNetwork : INetworkCheck
 {
     public Task<bool> IsOnlineAsync(CancellationToken cancel) => Task.FromResult(true);
+}
+
+internal sealed class DemoDialogs : IDialogService
+{
+    public bool Confirm(string message) => false;
+
+    public void Inform(string message) { }
+}
+
+internal static class DemoState
+{
+    public static MainViewModel CreateViewModel()
+    {
+        var (detection, winget) = (new DemoDetection(), new DemoWinget());
+        var installer = new PackageInstaller(winget, detection, new DemoUrlOpener());
+        return new MainViewModel(PackageCatalog.All, detection, winget, new DemoNetwork(), installer, new DemoDialogs());
+    }
+}
+
+internal sealed class DemoUrlOpener : IUrlOpener
+{
+    public void Open(string url) { }
 }

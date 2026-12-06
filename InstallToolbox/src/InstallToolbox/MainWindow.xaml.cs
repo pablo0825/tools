@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _viewModel = viewModel;
-        ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
+        ContentRendered += async (_, _) => await _viewModel.RefreshCommand.ExecuteAsync();
     }
 
     protected override void OnClosing(CancelEventArgs e)

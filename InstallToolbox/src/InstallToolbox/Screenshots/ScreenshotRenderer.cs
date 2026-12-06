@@ -2,7 +2,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using InstallToolbox.Core.Models;
 using InstallToolbox.Core.ViewModels;
 using InstallToolbox.Views;
 
@@ -22,8 +21,9 @@ internal static class ScreenshotRenderer
 
     public static async Task SaveAsync(string folder)
     {
-        var viewModel = new MainViewModel(PackageCatalog.All, new DemoDetection(), new DemoWinget(), new DemoNetwork());
+        var viewModel = DemoState.CreateViewModel();
         await viewModel.InitializeAsync();
+        _ = viewModel.InstallAllCommand.ExecuteAsync(); // demo winget never finishes: shows the progress panel
         Directory.CreateDirectory(folder);
         SavePng(Render(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));
     }

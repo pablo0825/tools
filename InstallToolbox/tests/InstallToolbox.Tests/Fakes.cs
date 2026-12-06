@@ -1,5 +1,6 @@
 using InstallToolbox.Core.Models;
 using InstallToolbox.Core.Services;
+using InstallToolbox.Core.ViewModels;
 
 namespace InstallToolbox.Tests;
 
@@ -107,4 +108,25 @@ internal sealed class FakeNetwork : INetworkCheck
     public bool Online { get; set; } = true;
 
     public Task<bool> IsOnlineAsync(CancellationToken cancel) => Task.FromResult(Online);
+}
+
+internal sealed class FakeDialogs : IDialogService
+{
+    public bool Answer { get; set; } = true;
+    public List<string> Messages { get; } = [];
+
+    public bool Confirm(string message)
+    {
+        Messages.Add(message);
+        return Answer;
+    }
+
+    public void Inform(string message) => Messages.Add(message);
+}
+
+internal sealed class FakeUrlOpener : IUrlOpener
+{
+    public List<string> Opened { get; } = [];
+
+    public void Open(string url) => Opened.Add(url);
 }

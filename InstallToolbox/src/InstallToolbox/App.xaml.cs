@@ -6,6 +6,7 @@ using InstallToolbox.Core.Models;
 using InstallToolbox.Core.Services;
 using InstallToolbox.Core.ViewModels;
 using InstallToolbox.Screenshots;
+using InstallToolbox.Views;
 
 namespace InstallToolbox;
 
@@ -36,7 +37,8 @@ public partial class App : Application
         var detection = new DetectionService(registry, new ExecutableFinder(files, registry, SearchLocations.FromEnvironment));
         var locator = new WingetLocator(files, SearchLocations.FromEnvironment);
         var winget = new WingetService(new HiddenProcessRunner(), locator.Find, new WingetLog(WingetLog.DefaultPath));
-        return new MainViewModel(PackageCatalog.All, detection, winget, new TcpNetworkCheck());
+        var installer = new PackageInstaller(winget, detection, new ShellUrlOpener());
+        return new MainViewModel(PackageCatalog.All, detection, winget, new TcpNetworkCheck(), installer, new DialogService());
     }
 
     private void OnUiException(object sender, DispatcherUnhandledExceptionEventArgs e)
