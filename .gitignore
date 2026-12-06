@@ -1,0 +1,18 @@
+# .NET build output
+bin/
+obj/
+publish/
+out/
+*.user
+.vs/
+TestResults/
+
+# Field data — never commit (public repo)
+*.pcap
+*.pcapng
+*.csv
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
