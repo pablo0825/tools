@@ -2,10 +2,13 @@ namespace NetworkToolbox.Core.ViewModels;
 
 public sealed class MainViewModel : ObservableObject
 {
+    private readonly LocalNetViewModel _localNet;
+
     public MainViewModel(OutputFolderViewModel folder, LocalNetViewModel localNet, ScanViewModel scan,
         ConnectionViewModel connection, CaptureViewModel capture)
     {
         Folder = folder;
+        _localNet = localNet;
         Pages =
         [
             new NavItem("localnet", Strings.NavLocalNet, "IconMonitor", localNet),
@@ -24,5 +27,5 @@ public sealed class MainViewModel : ObservableObject
     public NavItem Selected { get; set => Set(ref field, value); }
 
     /// <summary>First data load after the window appears (also used before screenshots).</summary>
-    public Task InitializeAsync() => Task.CompletedTask;
+    public Task InitializeAsync() => _localNet.RefreshAsync();
 }

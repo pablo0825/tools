@@ -1,3 +1,5 @@
+using System.Text;
+using NetworkToolbox.Core.Models;
 using NetworkToolbox.Core.Services;
 
 namespace NetworkToolbox.Tests;
@@ -31,4 +33,27 @@ internal sealed class TempFolder : IDisposable
         System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ntb-" + Guid.NewGuid().ToString("N"))).FullName;
 
     public void Dispose() => Directory.Delete(Path, true);
+}
+
+internal sealed class FakeNetwork : INetworkInfo
+{
+    public List<AdapterInfo> Adapters { get; } = [];
+
+    public IReadOnlyList<AdapterInfo> GetAdapters() => Adapters;
+
+    public static AdapterInfo Adapter(string name, string ip = "192.168.0.10", string gateway = "", bool up = true, bool isVirtual = false) =>
+        new(Guid.NewGuid().ToString().ToUpperInvariant(), name, name, [ip], ["255.255.255.0"],
+            gateway.Length > 0 ? [gateway] : [], up, isVirtual);
+}
+
+internal sealed class FakeRunner : IProcessRunner
+{
+    public ProcessResult Result { get; set; } = new(0, "", "");
+    public List<string> Calls { get; } = [];
+
+    public Task<ProcessResult> RunAsync(string exe, IReadOnlyList<string> args, CancellationToken token, Encoding? encoding = null)
+    {
+        Calls.Add(Path.GetFileName(exe) + " " + string.Join(' ', args));
+        return Task.FromResult(Result);
+    }
 }

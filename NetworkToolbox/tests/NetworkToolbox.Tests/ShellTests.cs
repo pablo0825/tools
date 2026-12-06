@@ -54,8 +54,7 @@ public sealed class ShellTests
     [TestMethod]
     public void MainViewModel_HasFourPagesInSpecOrder()
     {
-        var main = new MainViewModel(new OutputFolderViewModel(new FakeDialogs()), new LocalNetViewModel(),
-            new ScanViewModel(), new ConnectionViewModel(), new CaptureViewModel());
+        var main = TestApp.Shell();
         CollectionAssert.AreEqual(new[] { "localnet", "scan", "connection", "capture" }, main.Pages.Select(p => p.Key).ToList());
         Assert.AreSame(main.Pages[0], main.Selected);
         Assert.AreEqual(Strings.AppTitle, main.Title);

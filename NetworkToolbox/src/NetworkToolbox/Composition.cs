@@ -1,3 +1,4 @@
+using NetworkToolbox.Core.Services;
 using NetworkToolbox.Core.ViewModels;
 using NetworkToolbox.Services;
 
@@ -9,8 +10,10 @@ public static class Composition
     public static MainViewModel CreateMainViewModel()
     {
         var dialogs = new DialogService();
+        var runner = new ProcessRunner();
+        var network = new NetworkInfoService();
         var folder = new OutputFolderViewModel(dialogs);
-        return new MainViewModel(folder, new LocalNetViewModel(), new ScanViewModel(),
-            new ConnectionViewModel(), new CaptureViewModel());
+        var localNet = new LocalNetViewModel(network, new IpconfigService(runner), folder);
+        return new MainViewModel(folder, localNet, new ScanViewModel(), new ConnectionViewModel(), new CaptureViewModel());
     }
 }
