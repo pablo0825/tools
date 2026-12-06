@@ -17,10 +17,13 @@ internal static class TestApp
         return new(probe, Folder(dialogs), dialogs) { PingGap = TimeSpan.Zero };
     }
 
+    public static ScanViewModel Scan(FakeNetwork network, FakeScanner scanner, FakeDialogs? dialogs = null, FakeImages? images = null) =>
+        new(network, scanner, scanner, images ?? new FakeImages(), Folder(dialogs));
+
     public static MainViewModel Shell()
     {
         var folder = Folder();
         return new MainViewModel(folder, LocalNet(new FakeNetwork(), new FakeRunner(), folder),
-            new ScanViewModel(), Connection(new FakeProbe()), new CaptureViewModel());
+            Scan(new FakeNetwork(), new FakeScanner()), Connection(new FakeProbe()), new CaptureViewModel());
     }
 }

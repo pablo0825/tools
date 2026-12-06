@@ -76,3 +76,26 @@ internal sealed class FakeProbe : INetworkProbe
 
     public Task<TcpOutcome> ConnectAsync(string ip, int port, int timeoutMs, CancellationToken token) => Task.FromResult(Tcp);
 }
+
+internal sealed class FakeScanner : IScanner
+{
+    public ScanOutcome Outcome { get; set; } = new([], false);
+    public ScanRange? LastRange { get; private set; }
+
+    public Task<ScanOutcome> RunAsync(ScanRange range, IProgress<int>? progress, CancellationToken token)
+    {
+        LastRange = range;
+        return Task.FromResult(Outcome);
+    }
+}
+
+internal sealed class FakeImages : IScanImageExporter
+{
+    public List<(int Rows, string Title)> Exports { get; } = [];
+
+    public IReadOnlyList<string> Export(IReadOnlyList<ScanRow> rows, string folder, string title)
+    {
+        Exports.Add((rows.Count, title));
+        return rows.Chunk(IScanImageExporter.RowsPerPage).Select((_, i) => $"page{i}.png").ToList();
+    }
+}
