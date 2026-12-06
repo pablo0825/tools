@@ -1,0 +1,48 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using InstallToolbox.Core.Models;
+using InstallToolbox.Core.ViewModels;
+using InstallToolbox.Views;
+
+namespace InstallToolbox.Screenshots;
+
+/// <summary>Renders the main page with demo state to PNG (test hook: --screenshots &lt;folder&gt;).</summary>
+internal static class ScreenshotRenderer
+{
+    private const int Width = 1120;
+    private const int Height = 760;
+
+    public static string? GetFolder(string[] args)
+    {
+        var i = Array.IndexOf(args, "--screenshots");
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    public static async Task SaveAsync(string folder)
+    {
+        var viewModel = new MainViewModel(PackageCatalog.All, new DemoDetection());
+        await viewModel.InitializeAsync();
+        Directory.CreateDirectory(folder);
+        SavePng(Render(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));
+    }
+
+    private static RenderTargetBitmap Render(FrameworkElement view)
+    {
+        view.Measure(new Size(Width, Height));
+        view.Arrange(new Rect(0, 0, Width, Height));
+        view.UpdateLayout();
+        var bitmap = new RenderTargetBitmap(Width, Height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        return bitmap;
+    }
+
+    private static void SavePng(BitmapSource bitmap, string path)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var file = File.Create(path);
+        encoder.Save(file);
+    }
+}

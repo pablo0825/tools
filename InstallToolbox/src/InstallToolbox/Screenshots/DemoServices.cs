@@ -1,0 +1,24 @@
+using InstallToolbox.Core.Models;
+using InstallToolbox.Core.Services;
+
+namespace InstallToolbox.Screenshots;
+
+/// <summary>In-memory state for --screenshots: no registry, no winget, no network.</summary>
+internal sealed class DemoDetection : IDetectionService
+{
+    private static readonly Dictionary<string, string> InstalledVersions = new()
+    {
+        ["WiresharkFoundation.Wireshark"] = "5.0.0",
+        ["Famatech.AdvancedIPScanner"] = "2.5.4594.1",
+        ["Git.Git"] = "2.56.1",
+        ["OpenJS.NodeJS.LTS"] = "24.14.1",
+        ["Python.Python.3.14"] = "3.12.10",
+        ["Microsoft.VisualStudioCode"] = "1.135.0",
+    };
+
+    public Task<IReadOnlyDictionary<string, PackageState>> DetectAsync() =>
+        Task.FromResult<IReadOnlyDictionary<string, PackageState>>(
+            InstalledVersions.ToDictionary(p => p.Key, p => new PackageState(true, p.Value, p.Key)));
+
+    public bool IsNpcapInstalled() => true;
+}

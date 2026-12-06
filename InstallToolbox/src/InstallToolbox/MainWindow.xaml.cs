@@ -1,13 +1,16 @@
 using System.Windows;
-using InstallToolbox.Core;
+using InstallToolbox.Core.ViewModels;
 
 namespace InstallToolbox;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private readonly MainViewModel _viewModel;
+
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
-        VersionText.Text = $"{Title}  v{AppInfo.Version}";
+        DataContext = _viewModel = viewModel;
+        ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
     }
 }
