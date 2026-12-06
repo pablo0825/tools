@@ -9,6 +9,8 @@ public sealed class LocalNetTests
 {
     [TestMethod]
     [DataRow("Hyper-V Virtual Ethernet Adapter", true)]
+    [DataRow("Microsoft Hyper-V Network Adapter", false)]
+    [DataRow("VirtualBox Host-Only Ethernet Adapter", true)]
     [DataRow("VMware Virtual Ethernet Adapter for VMnet8", true)]
     [DataRow("TAP-Windows Adapter V9", true)]
     [DataRow("Realtek PCIe GbE Family Controller", false)]
@@ -42,6 +44,41 @@ public sealed class LocalNetTests
         };
         CollectionAssert.AreEqual(new[] { "Main", "A", "B" }, AdapterOrder.ForDisplay(list, false).Select(a => a.Name).ToList());
         CollectionAssert.AreEqual(new[] { "Main", "A", "B", "WSL", "Down" }, AdapterOrder.ForDisplay(list, true).Select(a => a.Name).ToList());
+    }
+
+    /// <summary>CI runner / VM guest: the only NIC is "Microsoft Hyper-V Network Adapter", up, IPv4, gateway.</summary>
+    private static AdapterInfo VmGuestNic() => new("A902D133-DA6C-4CD1-BD2C-6E0E9683147F", "Ethernet 3",
+        "Microsoft Hyper-V Network Adapter", ["192.168.0.22"], ["255.255.255.0"], ["192.168.0.1"], true,
+        AdapterInfo.LooksVirtual("Microsoft Hyper-V Network Adapter", false));
+
+    [TestMethod]
+    public void ForDisplay_ShowsVmGuestNic()
+    {
+        var nic = VmGuestNic();
+        Assert.IsFalse(nic.IsVirtual);
+        Assert.IsTrue(nic.IsMain);
+        Assert.AreEqual("Ethernet 3", AdapterOrder.ForDisplay([nic], false).Single().Name);
+    }
+
+    [TestMethod]
+    public void ForDisplay_NeverHidesMainAdapter_EvenIfVirtual()
+    {
+        var vpn = FakeNetwork.Adapter("VPN", gateway: "192.168.0.1", isVirtual: true);
+        var wsl = FakeNetwork.Adapter("vEthernet (WSL)", isVirtual: true);
+        CollectionAssert.AreEqual(new[] { "VPN" }, AdapterOrder.ForDisplay([vpn, wsl], false).Select(a => a.Name).ToList());
+    }
+
+    [TestMethod]
+    public async Task VmGuestNic_FillsLocalNetAndScanAdapters()
+    {
+        var network = new FakeNetwork();
+        network.Adapters.Add(VmGuestNic());
+        var localNet = TestApp.LocalNet(network, new FakeRunner(), TestApp.Folder());
+        await localNet.RefreshAsync();
+        var scan = TestApp.Scan(network, new FakeScanner());
+        scan.LoadAdapters();
+        Assert.HasCount(1, localNet.Rows);
+        Assert.AreEqual(("192.168.0.1", "192.168.0.254"), (scan.FirstIp, scan.LastIp));
     }
 
     [TestMethod]

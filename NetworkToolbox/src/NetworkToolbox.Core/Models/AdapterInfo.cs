@@ -8,8 +8,10 @@ public sealed record AdapterInfo(
     IReadOnlyList<string> Ipv4, IReadOnlyList<string> Masks, IReadOnlyList<string> Gateways,
     bool IsUp, bool IsVirtual)
 {
+    // No bare "Hyper-V": a VM guest's real NIC is "Microsoft Hyper-V Network Adapter";
+    // the host's switch adapters are "Hyper-V Virtual Ethernet Adapter" and match "Virtual".
     private static readonly Regex VirtualPattern =
-        new("Hyper-V|Virtual|VMware|VirtualBox|TAP|TUN|WSL|Loopback", RegexOptions.IgnoreCase);
+        new("Virtual|VMware|TAP|TUN|WSL|Loopback", RegexOptions.IgnoreCase);
 
     /// <summary>Main adapter = up and has a default gateway.</summary>
     public bool IsMain => IsUp && Gateways.Count > 0;
