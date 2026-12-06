@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using InstallToolbox.Core;
 using InstallToolbox.Core.Models;
+using InstallToolbox.Core.Services;
 using InstallToolbox.Core.ViewModels;
 using InstallToolbox.Screenshots;
 
@@ -29,8 +30,12 @@ public partial class App : Application
         new MainWindow(CreateMainViewModel()).Show();
     }
 
-    // TODO(milestone 2): real detection.
-    private static MainViewModel CreateMainViewModel() => new(PackageCatalog.All, new DemoDetection());
+    private static MainViewModel CreateMainViewModel()
+    {
+        var registry = new WindowsRegistry();
+        var finder = new ExecutableFinder(new FileSystem(), registry, SearchLocations.FromEnvironment);
+        return new MainViewModel(PackageCatalog.All, new DetectionService(registry, finder));
+    }
 
     private void OnUiException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
