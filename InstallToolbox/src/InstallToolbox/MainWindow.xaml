@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:InstallToolbox.Core;assembly=InstallToolbox.Core"
         xmlns:views="clr-namespace:InstallToolbox.Views"
-        Title="{x:Static core:Strings.WindowTitle}" Width="1120" Height="760" MinWidth="900" MinHeight="600"
+        Title="{x:Static core:Strings.WindowTitle}" Width="1120" MinWidth="900" SizeToContent="Height"
         WindowStartupLocation="CenterScreen" FontFamily="Microsoft JhengHei UI" Background="{StaticResource PageBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <views:MainView />

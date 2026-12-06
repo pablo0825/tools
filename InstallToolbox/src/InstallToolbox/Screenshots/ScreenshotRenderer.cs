@@ -7,11 +7,10 @@ using InstallToolbox.Views;
 
 namespace InstallToolbox.Screenshots;
 
-/// <summary>Renders the main page with demo state to PNG (test hook: --screenshots &lt;folder&gt;).</summary>
+/// <summary>Renders the main page with demo state to PNG at 1120 px wide, content-fit height (test hook: --screenshots &lt;folder&gt;).</summary>
 internal static class ScreenshotRenderer
 {
     private const int Width = 1120;
-    private const int Height = 760;
 
     public static string? GetFolder(string[] args)
     {
@@ -28,12 +27,14 @@ internal static class ScreenshotRenderer
         SavePng(Render(new MainView { DataContext = viewModel }), Path.Combine(folder, "main.png"));
     }
 
+    // Same as the window (SizeToContent="Height"): fixed width, height fits the content.
     private static RenderTargetBitmap Render(FrameworkElement view)
     {
-        view.Measure(new Size(Width, Height));
-        view.Arrange(new Rect(0, 0, Width, Height));
+        view.Measure(new Size(Width, double.PositiveInfinity));
+        var height = Math.Ceiling(view.DesiredSize.Height);
+        view.Arrange(new Rect(0, 0, Width, height));
         view.UpdateLayout();
-        var bitmap = new RenderTargetBitmap(Width, Height, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap(Width, (int)height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(view);
         return bitmap;
     }

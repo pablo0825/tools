@@ -61,7 +61,7 @@ Detection = uninstall registry keys (HKLM, HKLM WOW6432Node, HKCU) + known exe p
 
 ## UI (direction A)
 
-- Window 1120×760, light background, font `Microsoft JhengHei UI`.
+- Window width 1120 (min 900); height follows the content (`SizeToContent="Height"`). Light background, font `Microsoft JhengHei UI`.
 - Header with title + pills; status line 「最新版本已查詢 HH:mm」 with green check; refresh icon button.
 - Table columns: checkbox | 軟體 | 狀態 (circle ✓ green / ✗) | 版本 (gray when not installed) |
   操作 (icon-only: download = install, trash = uninstall, with tooltips).
@@ -73,5 +73,5 @@ Detection = uninstall registry keys (HKLM, HKLM WOW6432Node, HKCU) + known exe p
 ## Test hook
 
 `InstallToolbox.exe --screenshots <folder>` renders the main page (fake catalog state, no winget calls)
-to `<folder>/main.png` with `RenderTargetBitmap`, then exits with code 0. CI prints it as base64
+to `<folder>/main.png` with `RenderTargetBitmap` (1120 wide, content-fit height), then exits with code 0. CI prints it as base64
 so reviewers can see the UI without downloading artifacts.
